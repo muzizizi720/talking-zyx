@@ -47,7 +47,7 @@ button{
 <body>
   <h2>会说话的zyx</h2>
   <div id="zyxBox">
-    <img id="zyxImg" src="zyx_close.png" alt="zyx">
+    <img id="zyxImg" src="zyx_close.jpg" alt="zyx">
   </div>
   <button id="recordBtn">按住说话</button>
 
@@ -72,11 +72,11 @@ recordBtn.onmousedown = async () => {
   mediaRecorder.onstop = () => {
     const audioBlob = new Blob(audioBuffer, { type: "audio/wav" });
     const playSound = new Audio(URL.createObjectURL(audioBlob));
-    zyxImg.src = "zyx_open.png";
+    zyxImg.src = "zyx_open.jpg";
     playSound.play();
 
     playSound.onended = () => {
-      zyxImg.src = "zyx_close.png";
+      zyxImg.src = "zyx_close.jpg";
     };
   };
   mediaRecorder.start();
