@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>会说话的zyx</title>
+<style>
+*{
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body{
+  background-color: #f3f3f3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 40px;
+}
+h2{
+  margin-bottom: 20px;
+}
+#zyxBox{
+  width: 320px;
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+#zyxImg{
+  width: 100%;
+}
+#zyxBox.shake{
+  animation: shake 0.4s;
+}
+@keyframes shake{
+  0%{transform: translateX(0);}
+  25%{transform: translateX(-6px);}
+  50%{transform: translateX(6px);}
+  75%{transform: translateX(-4px);}
+  100%{transform: translateX(0);}
+}
+button{
+  padding: 10px 24px;
+  font-size: 16px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+  <h2>会说话的zyx</h2>
+  <div id="zyxBox">
+    <img id="zyxImg" src="zyx_close.png" alt="zyx">
+  </div>
+  <button id="recordBtn">按住说话</button>
+
+<script>
+const zyxImg = document.getElementById('zyxImg');
+const zyxBox = document.getElementById('zyxBox');
+const recordBtn = document.getElementById('recordBtn');
+
+let mediaRecorder;
+let audioBuffer = [];
+
+// 按住录音
+recordBtn.onmousedown = async () => {
+  const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  mediaRecorder = new MediaRecorder(audioStream);
+  audioBuffer = [];
+
+  mediaRecorder.ondataavailable = (e) => {
+    audioBuffer.push(e.data);
+  };
+
+  mediaRecorder.onstop = () => {
+    const audioBlob = new Blob(audioBuffer, { type: "audio/wav" });
+    const playSound = new Audio(URL.createObjectURL(audioBlob));
+    zyxImg.src = "zyx_open.png";
+    playSound.play();
+
+    playSound.onended = () => {
+      zyxImg.src = "zyx_close.png";
+    };
+  };
+  mediaRecorder.start();
+};
+
+// 松开停止录音
+recordBtn.onmouseup = () => {
+  mediaRecorder.stop();
+};
+
+// 点击图片：晃动反馈
+zyxBox.onclick = () => {
+  zyxBox.classList.add('shake');
+  setTimeout(() => {
+    zyxBox.classList.remove('shake');
+  }, 400);
+};
+</script>
+</body>
+</html>
