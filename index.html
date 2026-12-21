@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>会说话的多人 · 声动魔盒</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-family: 'Segoe UI', 'PingFang SC', Roboto, system-ui, sans-serif;
+    padding: 1.5rem; margin: 0;
+    background: linear-gradient(135deg, #ffe9f3 0%, #e6f0ff 50%, #f3e8ff 100%);
+    position: relative; overflow: hidden;
+  }
+  body::before, body::after {
+    content: ""; position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; z-index: 0;
+  }
+  body::before { width: 320px; height: 320px; background: #ffb6d9; top: -80px; left: -80px; }
+  body::after { width: 300px; height: 300px; background: #b6d8ff; bottom: -70px; right: -70px; }
+
+  .app-card {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,0.72);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    padding: 2.2rem 2.2rem 2.4rem; border-radius: 40px;
+    box-shadow: 0 24px 50px -12px rgba(120,90,160,0.28), inset 0 1px 0 rgba(255,255,255,0.9);
+    width: fit-content; max-width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    border: 1px solid rgba(255,255,255,0.8);
+  }
+
+  .title-wrap { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1.2rem; }
+  .title-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: linear-gradient(135deg, #ff8fc7, #b89cff);
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    box-shadow: 0 8px 16px -6px rgba(200,120,200,0.5);
+  }
+  h2 { font-size: 1.75rem; font-weight: 700; color: #5a4a6e; letter-spacing: 1px; }
+
+  #personBox {
+    width: 280px; height: 280px; margin-bottom: 1.6rem; cursor: pointer; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 18px 36px -10px rgba(120,90,160,0.35), 0 0 0 6px rgba(255,255,255,0.9), 0 0 0 10px rgba(184,156,255,0.25);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  #personBox:hover { transform: scale(1.03); box-shadow: 0 22px 42px -10px rgba(120,90,160,0.4), 0 0 0 10px rgba(184,156,255,0.3); }
+  #personImg { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  #personBox.shake { animation: gentleShake 0.45s ease-in-out; }
+  @keyframes gentleShake {
+    0% { transform: translateX(0) rotate(0); }
+    20% { transform: translateX(-8px) rotate(-1.5deg); }
+    40% { transform: translateX(8px) rotate(1.5deg); }
+    60% { transform: translateX(-5px) rotate(-1deg); }
+    80% { transform: translateX(4px) rotate(0.8deg); }
+    100% { transform: translateX(0) rotate(0); }
+  }
+
+  .button-group { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  button {
+    padding: 0.9rem 1.8rem; font-size: 1.05rem; border: none; border-radius: 30px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; min-width: 130px;
+    font-weight: 600; letter-spacing: 0.5px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  #switchBtn {
+    background: #fff; color: #6b5a82;
+    box-shadow: 0 8px 18px -6px rgba(120,90,160,0.3), inset 0 0 0 1px #e8dff5;
+  }
+  #switchBtn:hover { transform: translateY(-2px); box-shadow: 0 12px 22px -6px rgba(120,90,160,0.4); }
+  #recordBtn {
+    background: linear-gradient(135deg, #ff8fc7, #b89cff); color: #fff;
+    box-shadow: 0 10px 20px -6px rgba(200,120,200,0.55);
+  }
+  #recordBtn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -6px rgba(200,120,200,0.65); }
+  button:active { transform: translateY(2px) scale(0.98); }
+
+  /* 录音中状态 */
+  #recordBtn.recording {
+    background: linear-gradient(135deg, #ff5e7e, #ff8f6b);
+    box-shadow: 0 0 0 6px rgba(255,94,126,0.2), 0 12px 24px -6px rgba(255,94,126,0.6);
+    animation: recPulse 1s ease-in-out infinite;
+  }
+  #personBox.recording {
+    box-shadow: 0 18px 36px -10px rgba(120,90,160,0.35), 0 0 0 6px rgba(255,255,255,0.9),
+                0 0 0 12px rgba(255,94,126,0.35), 0 0 24px 4px rgba(255,94,126,0.35);
+    animation: ringBreath 1s ease-in-out infinite;
+  }
+  @keyframes recPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(0.96); } }
+  @keyframes ringBreath {
+    0%,100% { box-shadow: 0 18px 36px -10px rgba(120,90,160,0.35), 0 0 0 6px rgba(255,255,255,0.9), 0 0 0 12px rgba(255,94,126,0.35), 0 0 24px 4px rgba(255,94,126,0.3); }
+    50% { box-shadow: 0 18px 36px -10px rgba(120,90,160,0.35), 0 0 0 6px rgba(255,255,255,0.9), 0 0 0 16px rgba(255,94,126,0.55), 0 0 32px 8px rgba(255,94,126,0.45); }
+  }
+
+  /* 右侧可收起人物列表 */
+  .list-toggle {
+    position: fixed; top: 24px; right: 16px; z-index: 20;
+    width: 46px; height: 46px; min-width: 46px; padding: 0; border-radius: 16px;
+    background: linear-gradient(135deg, #ff8fc7, #b89cff); color: #fff;
+    box-shadow: 0 10px 20px -6px rgba(200,120,200,0.55);
+    font-size: 1.3rem; display: flex; align-items: center; justify-content: center;
+  }
+  .side-panel {
+    position: fixed; top: 0; right: 0; height: 100vh; z-index: 19;
+    width: 260px; padding: 76px 18px 24px;
+    background: rgba(255,255,255,0.82); backdrop-filter: blur(16px);
+    box-shadow: -12px 0 30px -12px rgba(120,90,160,0.3);
+    transform: translateX(100%); transition: transform 0.28s ease;
+    display: flex; flex-direction: column; gap: 0.8rem;
+  }
+  .side-panel.open { transform: translateX(0); }
+  .panel-title { font-size: 1.1rem; font-weight: 700; color: #5a4a6e; margin-bottom: 0.4rem; }
+  .person-item {
+    display: flex; align-items: center; gap: 0.8rem;
+    padding: 0.7rem 0.9rem; border-radius: 18px; cursor: pointer;
+    background: #fff; box-shadow: inset 0 0 0 1px #ece3f7;
+    transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    min-width: 0;
+  }
+  .person-item:hover { transform: translateX(-4px); box-shadow: inset 0 0 0 1px #d9c8f0; }
+  .person-item.active {
+    background: linear-gradient(135deg, #ff8fc7, #b89cff);
+    box-shadow: 0 8px 16px -6px rgba(200,120,200,0.5);
+  }
+  .person-item.active .item-name { color: #fff; }
+  .item-thumb {
+    width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #f3ecfb; flex: 0 0 auto;
+  }
+  .item-name { font-size: 1.05rem; font-weight: 600; color: #5a4a6e; }
+
+  @media (max-width: 480px) {
+    .app-card { padding: 1.6rem 1.4rem 1.8rem; border-radius: 32px; }
+    h2 { font-size: 1.5rem; }
+    #personBox { width: 230px; height: 230px; }
+    button { padding: 0.8rem 1.4rem; font-size: 1rem; min-width: 115px; }
+    .side-panel { width: 220px; }
+  }
+</style>
+</head>
+<body>
+
+  <button class="list-toggle" id="listToggle" title="人物列表">☰</button>
+
+  <aside class="side-panel" id="sidePanel">
+    <div class="panel-title">选择人物</div>
+    <div id="personList"></div>
+  </aside>
+
+  <div class="app-card">
+    <div class="title-wrap">
+      <div class="title-icon">🎙️</div>
+      <h2 id="title">会说话的zyx</h2>
+    </div>
+    <div id="personBox">
+      <img id="personImg" src="zyx_close.jpg" alt="zyx">
+    </div>
+    <div class="button-group">
+      <button id="switchBtn"><span>🔄</span> 切换人物</button>
+      <button id="recordBtn"><span id="recordLabel">📣 按住说话</span></button>
+    </div>
+  </div>
+
+  <script>
+    // 人物配置：新增人物直接在这里加一项即可
+    const people = [
+      { name: "zyx",  close: "zyx_close.jpg",  open: "zyx_open.jpg"  },
+      { name: "zyx2", close: "zyx2_close.jpg", open: "zyx2_open.jpg" },
+      { name: "lzx",  close: "lzx_close.jpg",  open: "lzx_open.jpg"  }
+    ];
+
+    let currentIndex = 0;
+    const personImg = document.getElementById('personImg');
+    const personBox = document.getElementById('personBox');
+    const title = document.getElementById('title');
+    const recordBtn = document.getElementById('recordBtn');
+    const switchBtn = document.getElementById('switchBtn');
+    const recordLabel = document.getElementById('recordLabel');
+    const personList = document.getElementById('personList');
+    const sidePanel = document.getElementById('sidePanel');
+    const listToggle = document.getElementById('listToggle');
+
+    let mediaRecorder, audioBuffer = [], audioCtx;
+
+    // 动态生成人物列表
+    function buildList() {
+      personList.innerHTML = "";
+      people.forEach((p, i) => {
+        const item = document.createElement('div');
+        item.className = "person-item" + (i === currentIndex ? " active" : "");
+        item.innerHTML = `
+          <img class="item-thumb" src="${p.close}" alt="${p.name}">
+          <span class="item-name">${p.name}</span>`;
+        item.onclick = () => {
+          currentIndex = i;
+          renderPerson();
+          setRecordingUI(false);
+        };
+        personList.appendChild(item);
+      });
+    }
+
+    function renderPerson() {
+      const p = people[currentIndex];
+      title.textContent = "会说话的" + p.name;
+      personImg.src = p.close;
+      personImg.alt = p.name;
+      [...personList.children].forEach((el, i) => el.classList.toggle('active', i === currentIndex));
+    }
+
+    // 切换人物按钮：循环下一个
+    switchBtn.onclick = () => {
+      currentIndex = (currentIndex + 1) % people.length;
+      renderPerson();
+      setRecordingUI(false);
+    };
+
+    // 右侧列表展开 / 收起
+    listToggle.onclick = () => sidePanel.classList.toggle('open');
+
+    async function playChangedSound(blob) {
+      const p = people[currentIndex];
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try {
+        const arrayBuffer = await blob.arrayBuffer();
+        const decodedAudio = await audioCtx.decodeAudioData(arrayBuffer);
+        if (!decodedAudio) return;
+        const source = audioCtx.createBufferSource();
+        source.buffer = decodedAudio;
+        source.playbackRate.value = 1.5;
+        source.onended = () => { personImg.src = p.close; setRecordingUI(false); };
+        source.connect(audioCtx.destination);
+        personImg.src = p.open;
+        source.start();
+      } catch (err) {
+        console.warn("播放失败：", err);
+        personImg.src = p.close;
+      }
+    }
+
+    const setRecordingUI = (on) => {
+      recordBtn.classList.toggle('recording', on);
+      personBox.classList.toggle('recording', on);
+      recordLabel.textContent = on ? "● 录音中…" : "📣 按住说话";
+    };
+
+    const startRecording = async (e) => {
+      e.preventDefault();
+      try {
+        const audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+        mediaRecorder = new MediaRecorder(audioStream);
+        audioBuffer = [];
+        mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) audioBuffer.push(ev.data); };
+        mediaRecorder.onstop = () => {
+          const audioBlob = new Blob(audioBuffer, { type: "audio/wav" });
+          if (mediaRecorder.stream) mediaRecorder.stream.getTracks().forEach(t => t.stop());
+          if (audioBuffer.length > 0) playChangedSound(audioBlob);
+          else setRecordingUI(false);
+        };
+        mediaRecorder.start();
+        setRecordingUI(true);
+      } catch (err) {
+        console.error("麦克风失败：", err);
+        alert("无法访问麦克风，请检查权限。");
+        setRecordingUI(false);
+      }
+    };
+
+    const stopRecording = (e) => {
+      e.preventDefault();
+      if (mediaRecorder && mediaRecorder.state === "recording") mediaRecorder.stop();
+    };
+
+    recordBtn.addEventListener('mousedown', startRecording);
+    recordBtn.addEventListener('mouseup', stopRecording);
+    recordBtn.addEventListener('mouseleave', stopRecording);
+    recordBtn.addEventListener('touchstart', startRecording, { passive: false });
+    recordBtn.addEventListener('touchend', stopRecording, { passive: false });
+    recordBtn.addEventListener('touchcancel', stopRecording, { passive: false });
+
+    personBox.addEventListener('click', () => {
+      personBox.classList.add('shake');
+      setTimeout(() => personBox.classList.remove('shake'), 450);
+    });
+
+    buildList();
+    renderPerson();
+  </script>
+</body>
+</html>
