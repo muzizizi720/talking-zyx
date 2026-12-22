@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>学你说</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 182, 193, 0.55), transparent 45%),
+      radial-gradient(circle at 80% 10%, rgba(173, 216, 230, 0.55), transparent 50%),
+      radial-gradient(circle at 50% 90%, rgba(164, 238, 202, 0.55), transparent 50%),
+      linear-gradient(135deg, #fff7f8 0%, #f0f9ff 45%, #f7fff7 100%);
+    color: #333;
+  }
+
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    position: relative;
+  }
+
+  .avatar-card {
+    position: relative;
+    padding: 14px;
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.75), rgba(255,255,255,0.45));
+    border: 1px solid rgba(255,255,255,0.85);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.12),
+      0 30px 80px rgba(255, 160, 180, 0.22);
+    backdrop-filter: blur(18px);
+  }
+
+  .avatar-card::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 30px;
+    padding: 2px;
+    background: linear-gradient(135deg, #ffb6c1, #ffd399, #a4eeca);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  #avatarImg {
+    display: block;
+    width: 340px;
+    max-width: 80vw;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  }
+
+  .control-panel {
+    width: 340px;
+    max-width: 80vw;
+    margin-top: 28px;
+    padding: 20px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255,255,255,0.85);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(14px);
+  }
+
+  .control-title {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: #777;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .pitch-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .pitch-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #444;
+  }
+
+  .pitch-value {
+    font-variant-numeric: tabular-nums;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 182, 193, 0.35);
+    border: 1px solid rgba(255, 182, 193, 0.6);
+    color: #b85870;
+    font-size: 13px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    appearance: none;
+    -webkit-appearance: none;
+    background: linear-gradient(90deg, #ffb6c1, #a4eeca);
+    outline: none;
+    box-shadow: 0 0 12px rgba(164, 238, 202, 0.35);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    border: 4px solid #ffb6c1;
+    box-shadow:
+      0 0 0 6px rgba(255, 182, 193, 0.18),
+      0 10px 20px rgba(255, 160, 180, 0.35);
+    transition: transform 0.15s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    border: 4px solid #ffb6c1;
+    box-shadow:
+      0 0 0 6px rgba(255, 182, 193, 0.18),
+      0 10px 20px rgba(255, 160, 180, 0.35);
+  }
+
+  .record-btn {
+    width: 100%;
+    margin-top: 20px;
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    border-radius: 14px;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #ff9a9e, #ffd399);
+    box-shadow:
+      0 14px 25px rgba(255, 154, 158, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  .record-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 18px 30px rgba(255, 154, 158, 0.45);
+  }
+
+  .record-btn:active {
+    transform: translateY(0);
+  }
+
+  .side-panel {
+    width: 260px;
+    min-height: 100vh;
+    padding: 28px 18px;
+    background: rgba(255, 255, 255, 0.55);
+    border-left: 1px solid rgba(255,255,255,0.8);
+    backdrop-filter: blur(18px);
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .side-title {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: #888;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+  }
+
+  #personList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .person-btn {
+    position: relative;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 200, 210, 0.5);
+    background: rgba(255, 255, 255, 0.6);
+    color: #444;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .person-btn:hover {
+    background: rgba(255, 255, 255, 0.85);
+    transform: translateX(-4px);
+    border-color: #ffc8d2;
+  }
+
+  .person-btn.active {
+    background: linear-gradient(135deg, rgba(255,182,193,0.45), rgba(255,211,153,0.45));
+    border-color: #ffb6c1;
+    box-shadow: 0 10px 20px rgba(255, 160, 180, 0.25);
+  }
+
+  .person-btn.active::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 22px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffb6c1, #ffd399);
+  }
+
+  @media (max-width: 720px) {
+    body {
+      flex-direction: column;
+      overflow: auto;
+    }
+
+    .main {
+      padding: 30px 16px 40px;
+    }
+
+    #avatarImg {
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .control-panel {
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .side-panel {
+      width: 100%;
+      min-height: auto;
+      border-left: none;
+      border-top: 1px solid rgba(255,255,255,0.8);
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="main">
+    <div class="avatar-card">
+      <img id="avatarImg" alt="avatar" />
+    </div>
+
+    <div class="control-panel">
+      <div class="control-title">Voice Control</div>
+
+      <div class="pitch-row">
+        <span class="pitch-label">🎚️ 音调</span>
+        <span class="pitch-value" id="pitchValue">1.50</span>
+      </div>
+
+      <input id="pitchSlider" type="range" min="0.6" max="2.0" step="0.05" value="1.5" />
+
+      <button id="recordBtn" class="record-btn">按住说话</button>
+    </div>
+  </div>
+
+  <aside class="side-panel">
+    <div class="side-title">人物列表</div>
+    <div id="personList"></div>
+  </aside>
+
+  <script>
+    const people = [
+      { name: "zyx",  close: "zyx_close.jpg",  open: "zyx_open.jpg"  },
+      { name: "zyx2", close: "zyx2_close.jpg", open: "zyx2_open.jpg" },
+      { name: "lzx",  close: "lzx_close.jpg",  open: "lzx_open.jpg"  },
+      { name: "wy",   close: "wy_close.jpg",   open: "wy_open.jpg"   }
+    ];
+
+    let currentIdx = 0;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let pitchRate = 1.5;
+    let mouthTimer = null;
+    let mouthIsOpen = false;
+
+    const avatarImg = document.getElementById("avatarImg");
+    const personListEl = document.getElementById("personList");
+    const pitchSlider = document.getElementById("pitchSlider");
+    const pitchValueEl = document.getElementById("pitchValue");
+    const recordBtn = document.getElementById("recordBtn");
+
+    function stopMouthAnim() {
+      if (mouthTimer) clearInterval(mouthTimer);
+      mouthTimer = null;
+      showClose();
+    }
+
+    function showClose() {
+      avatarImg.src = people[currentIdx].close;
+      mouthIsOpen = false;
+    }
+
+    function showOpen() {
+      avatarImg.src = people[currentIdx].open;
+      mouthIsOpen = true;
+    }
+
+    function startMouthAnim() {
+      stopMouthAnim();
+      mouthTimer = setInterval(() => {
+        mouthIsOpen ? showClose() : showOpen();
+      }, 260);
+    }
+
+    function renderList() {
+      personListEl.innerHTML = "";
+      people.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "person-btn" + (idx === currentIdx ? " active" : "");
+        btn.textContent = item.name;
+        btn.onclick = () => {
+          currentIdx = idx;
+          renderList();
+          stopMouthAnim();
+        };
+        personListEl.appendChild(btn);
+      });
+    }
+
+    pitchSlider.addEventListener("input", () => {
+      pitchRate = Number(pitchSlider.value);
+      pitchValueEl.textContent = pitchRate.toFixed(2);
+    });
+
+    recordBtn.addEventListener("mousedown", async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            audioChunks.push(e.data);
+          }
+        };
+
+        mediaRecorder.onstop = async () => {
+          if (audioChunks.length === 0) {
+            stream.getTracks().forEach((t) => t.stop());
+            return;
+          }
+
+          const blob = new Blob(audioChunks, { type: "audio/webm" });
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          audio.playbackRate = pitchRate;
+
+          audio.addEventListener("play", () => {
+            startMouthAnim();
+          });
+
+          audio.addEventListener("ended", () => {
+            stopMouthAnim();
+            stream.getTracks().forEach((t) => t.stop());
+          });
+
+          audio.addEventListener("error", () => {
+            stopMouthAnim();
+            stream.getTracks().forEach((t) => t.stop());
+          });
+
+          await audio.play().catch((err) => {
+            alert("音频播放失败：" + err.message);
+            stream.getTracks().forEach((t) => t.stop());
+          });
+        };
+
+        mediaRecorder.start();
+      } catch (err) {
+        alert("无法获取麦克风权限：" + err.message);
+      }
+    });
+
+    recordBtn.addEventListener("mouseup", () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    });
+
+    recordBtn.addEventListener("mouseleave", () => {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+      }
+    });
+
+    renderList();
+    showClose();
+  </script>
+</body>
+</html>
